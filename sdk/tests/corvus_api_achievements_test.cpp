@@ -3,13 +3,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <corvusapi.h>
 #include <achievements.h>
+#include <module_library.hpp>
 #include <synthetic_roms.hpp>
 #include <array>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <dlfcn.h>
 #include <vector>
 
 namespace {
@@ -19,11 +19,10 @@ void check(bool value, const char* message) {
     if (!value) { std::fprintf(stderr, "FAIL %s\n", message); std::exit(1); }
 }
 void module(const char* path, unsigned system) {
-    void* library = dlopen(path, RTLD_NOW | RTLD_LOCAL);
-    check(library != nullptr, "module opens");
-    auto get_api = reinterpret_cast<corvus_get_api_fn>(dlsym(library, CORVUS_CORE_ENTRYPOINT));
-    auto get_memory = reinterpret_cast<corvus_get_achievements_api_fn>(
-        dlsym(library, CORVUS_ACHIEVEMENTS_ENTRYPOINT));
+    const corvuscore::testing::ModuleLibrary library(path);
+    check(static_cast<bool>(library), "module opens");
+    auto get_api = library.symbol<corvus_get_api_fn>(CORVUS_CORE_ENTRYPOINT);
+    auto get_memory = library.symbol<corvus_get_achievements_api_fn>(CORVUS_ACHIEVEMENTS_ENTRYPOINT);
     check(get_api && get_memory, "base and optional extension entrypoints");
     corvus_core_api api{};
     api.struct_size = sizeof(api);
@@ -77,7 +76,6 @@ void module(const char* path, unsigned system) {
     api.unload_game(core);
     check(memory.read_memory(core, start, output, 1) == 0, "unload revokes memory availability");
     api.destroy(core);
-    dlclose(library);
     video_frames = 0;
 }
 }

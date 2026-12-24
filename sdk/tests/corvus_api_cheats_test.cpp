@@ -2,12 +2,12 @@
 // Copyright (C) 2026 CorvusSoftware
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <corvusapi.h>
+#include <module_library.hpp>
 #include <synthetic_roms.hpp>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <dlfcn.h>
 #include <string>
 #include <vector>
 
@@ -19,15 +19,15 @@ unsigned callbacks = 0;
 void video(void*, const uint32_t*, uint32_t, uint32_t, size_t) { ++callbacks; }
 void audio(void*, const int16_t*, size_t) { ++callbacks; }
 struct Module {
-    void* library;
+    corvuscore::testing::ModuleLibrary library;
     corvus_core_api base{};
     corvus_cheats_api cheats{};
     corvus_subsystem_api link{};
-    explicit Module(const char* path) : library(dlopen(path, RTLD_NOW | RTLD_LOCAL)) {
-        check(library, "module opens");
-        const auto get_base=reinterpret_cast<corvus_get_api_fn>(dlsym(library,CORVUS_CORE_ENTRYPOINT));
-        const auto get_cheats=reinterpret_cast<corvus_get_cheats_api_fn>(dlsym(library,CORVUS_CHEATS_ENTRYPOINT));
-        const auto get_link=reinterpret_cast<corvus_get_subsystem_api_fn>(dlsym(library,CORVUS_SUBSYSTEM_ENTRYPOINT));
+    explicit Module(const char* path) : library(path) {
+        check(static_cast<bool>(library), "module opens");
+        const auto get_base=library.symbol<corvus_get_api_fn>(CORVUS_CORE_ENTRYPOINT);
+        const auto get_cheats=library.symbol<corvus_get_cheats_api_fn>(CORVUS_CHEATS_ENTRYPOINT);
+        const auto get_link=library.symbol<corvus_get_subsystem_api_fn>(CORVUS_SUBSYSTEM_ENTRYPOINT);
         check(get_base && get_cheats && get_link, "entrypoints present");
         struct Extended { corvus_cheats_api api; std::array<unsigned char,32> tail; } out;
         std::memset(&out,0x5a,sizeof(out)); out.api.struct_size=sizeof(out);
@@ -43,7 +43,6 @@ struct Module {
         check(get_base(0,&base) && get_link(1,&link) && cheats.capabilities && cheats.validate && cheats.replace,
               "complete optional API negotiated");
     }
-    ~Module() { dlclose(library); }
 };
 std::vector<uint8_t> fixture(unsigned system) {
     if (system==2) {

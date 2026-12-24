@@ -3,13 +3,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <corvusapi.h>
 #include <achievements.h>
+#include <module_library.hpp>
 #include <synthetic_roms.hpp>
 #include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <dlfcn.h>
 #include <vector>
 
 namespace {
@@ -109,20 +109,17 @@ std::vector<uint8_t> gba_link_rom() {
     return rom;
 }
 struct Module {
-    void *library;
+    corvuscore::testing::ModuleLibrary library;
     corvus_core_api base{};
     corvus_options_api options{};
     corvus_subsystem_api subsystem{};
     corvus_achievements_api memory{};
-    explicit Module(const char *path) : library(dlopen(path, RTLD_NOW | RTLD_LOCAL)) {
-        check(library, "module opens");
-        auto get_base = reinterpret_cast<corvus_get_api_fn>(dlsym(library, CORVUS_CORE_ENTRYPOINT));
-        auto get_options =
-            reinterpret_cast<corvus_get_options_api_fn>(dlsym(library, CORVUS_OPTIONS_ENTRYPOINT));
-        auto get_subsystem =
-            reinterpret_cast<corvus_get_subsystem_api_fn>(dlsym(library, CORVUS_SUBSYSTEM_ENTRYPOINT));
-        auto get_memory =
-            reinterpret_cast<corvus_get_achievements_api_fn>(dlsym(library, CORVUS_ACHIEVEMENTS_ENTRYPOINT));
+    explicit Module(const char *path) : library(path) {
+        check(static_cast<bool>(library), "module opens");
+        auto get_base = library.symbol<corvus_get_api_fn>(CORVUS_CORE_ENTRYPOINT);
+        auto get_options = library.symbol<corvus_get_options_api_fn>(CORVUS_OPTIONS_ENTRYPOINT);
+        auto get_subsystem = library.symbol<corvus_get_subsystem_api_fn>(CORVUS_SUBSYSTEM_ENTRYPOINT);
+        auto get_memory = library.symbol<corvus_get_achievements_api_fn>(CORVUS_ACHIEVEMENTS_ENTRYPOINT);
         check(get_base && get_options && get_subsystem && get_memory, "all extension symbols exported");
         base.struct_size = sizeof(base);
         options.struct_size = sizeof(options);
@@ -144,7 +141,6 @@ struct Module {
                   get_memory(1, &memory),
               "extensions negotiated");
     }
-    ~Module() { dlclose(library); }
 };
 std::vector<uint8_t> battery(Module &module, void *core, uint32_t slot, uint64_t &generation) {
     std::vector<uint8_t> bytes(module.subsystem.battery_size(core, slot));

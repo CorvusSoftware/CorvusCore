@@ -2,6 +2,16 @@
 
 Ce fichier recense les évolutions notables de CorvusCore (anciennement RavenCore). Son format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/). Avant la version 1.0, une version mineure peut changer l'API ou le format des états instantanés : chaque changement de ce type est signalé ici.
 
+## Non publié
+
+### Corrigé
+
+- Tests des modules CorvusAPI (triches, options, link, succès et réinitialisation
+  transactionnelle) : ils étaient exclus de Windows, car ils chargeaient les modules
+  par `dlopen`. Ils passent désormais par un chargeur commun et s'exécutent sous
+  Linux, Windows et macOS. Les moteurs et les modules ne changent pas.
+- CI : l'export de `corvus_get_cheats_api` est vérifié dans les modules Linux et Android.
+
 ## 0.16.0 - 2026-11-04
 
 Les sauvegardes batterie conservent leur format. Le format interne des états

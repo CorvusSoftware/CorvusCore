@@ -40,6 +40,7 @@ jobs:
             nm -D --defined-only "build/libcorvus_${system}.so" | grep -q ' corvus_get_achievements_api$'
             nm -D --defined-only "build/libcorvus_${system}.so" | grep -q ' corvus_get_options_api$'
             nm -D --defined-only "build/libcorvus_${system}.so" | grep -q ' corvus_get_subsystem_api$'
+            nm -D --defined-only "build/libcorvus_${system}.so" | grep -q ' corvus_get_cheats_api$'
           done
       - name: Install and consume SDK
         run: |
@@ -158,4 +159,5 @@ jobs:
             "$nm" -D --defined-only "$module" | grep -q ' corvus_get_api$'
             "$nm" -D --defined-only "$module" | grep -q ' corvus_get_options_api$'
             "$nm" -D --defined-only "$module" | grep -q ' corvus_get_subsystem_api$'
+            "$nm" -D --defined-only "$module" | grep -q ' corvus_get_cheats_api$'
           done

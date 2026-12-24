@@ -131,13 +131,15 @@ if(CORVUSCORE_INSTALL)
     set(CORVUSCORE_PACKAGE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/CorvusCore")
 
     install(TARGETS
-            corvuscore_options corvuscore_common gbc_hardware gb_corvus_core gbc_corvus_core
+            corvuscore_options corvuscore_common gameboy_corvus_core gbc_hardware
+            gb_corvus_core gbc_corvus_core
             gba_corvus_core corvuscore corvuscore_c_api
         EXPORT CorvusCoreTargets
         ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
         INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
     install(DIRECTORY
-            cores/common/include/ cores/gb/include/ cores/gbc/include/ cores/gba/include/
+            cores/common/include/ cores/shared/gameboy/include/
+            cores/gb/include/ cores/gbc/include/ cores/gba/include/
             sdk/include/
         DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
     install(EXPORT CorvusCoreTargets

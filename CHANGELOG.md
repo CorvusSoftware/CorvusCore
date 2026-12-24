@@ -20,6 +20,10 @@ Ce fichier recense les évolutions notables de CorvusCore (anciennement RavenCor
   moteur Game Boy, `corvus_gba` le moteur GBA. Les trois moteurs étaient auparavant liés
   dans chacun. Les modules y perdent environ 37 % de leur taille (Linux x86-64). Leurs
   noms, leurs exports, l’API C du SDK et les formats de sauvegarde ne changent pas.
+- Le moteur Game Boy commun quitte `cores/gb/src` pour `cores/shared/gameboy`, avec les
+  composants GBC qu’il utilisait dans `cores/gbc`. Les cœurs GB et GBC ne dépendent plus
+  l’un de l’autre. Le comportement, les chemins d’inclusion publics et les cibles CMake
+  existantes sont conservés ; le paquet installé gagne la cible `gameboy_corvus_core`.
 - Un test refuse un module qui embarque le moteur d’un autre, là où `nm` lit ses symboles (Linux, macOS).
 
 ### Corrigé

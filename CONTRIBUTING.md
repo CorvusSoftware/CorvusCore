@@ -33,8 +33,9 @@ Les tests GB/GBC disposent aussi d'un [runner de conformité](cores/gb/tests/REA
 | Dossier | Contenu |
 | --- | --- |
 | `cores/common/` | Contrats et outils C++ partagés |
-| `cores/gb/` | Moteur Game Boy et composants GB/GBC communs |
-| `cores/gbc/` | Composants CGB et façade du cœur couleur |
+| `cores/shared/gameboy/` | Moteur commun aux cœurs GB et GBC |
+| `cores/gb/` | Cœur Game Boy : fabrique, en-têtes publics et tests |
+| `cores/gbc/` | Cœur Game Boy Color : fabrique, en-têtes publics et tests |
 | `cores/gba/` | Moteur Game Boy Advance |
 | `sdk/` | API C (`bridge.h`), fabrique C++ et paquet CMake |
 

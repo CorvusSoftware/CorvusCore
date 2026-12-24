@@ -2,12 +2,20 @@
 # Copyright (C) 2026 CorvusSoftware
 # SPDX-License-Identifier: AGPL-3.0-only
 
-add_library(corvuscore_c_api STATIC src/bridge.cpp)
+# Le pont C ne connaît que le contrat `Core` : le SDK et chaque module
+# CorvusAPI lui associent leur propre fabrique (src/engines.hpp).
+add_library(corvuscore_bridge_objects OBJECT src/bridge.cpp)
+target_include_directories(corvuscore_bridge_objects PRIVATE include)
+target_link_libraries(corvuscore_bridge_objects PRIVATE corvuscore_common)
+target_compile_options(corvuscore_bridge_objects PRIVATE ${CORVUSCORE_WARNING_OPTIONS})
+target_compile_definitions(corvuscore_bridge_objects PRIVATE CORVUSCORE_VERSION="${PROJECT_VERSION}")
+set_target_properties(corvuscore_bridge_objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(corvuscore_c_api STATIC src/engines.cpp $<TARGET_OBJECTS:corvuscore_bridge_objects>)
 target_compile_features(corvuscore_c_api PUBLIC cxx_std_20)
 target_include_directories(corvuscore_c_api PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_link_libraries(corvuscore_c_api PUBLIC corvuscore)
 target_compile_options(corvuscore_c_api PRIVATE ${CORVUSCORE_WARNING_OPTIONS})
-target_compile_definitions(corvuscore_c_api PRIVATE CORVUSCORE_VERSION="${PROJECT_VERSION}")
 set_target_properties(corvuscore_c_api PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 if(BUILD_TESTING)

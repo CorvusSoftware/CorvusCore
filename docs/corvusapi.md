@@ -8,6 +8,9 @@ Option CMake : `-DCORVUSCORE_BUILD_CORVUSAPI=ON`. Initialiser le sous-module
 `third_party/CorvusAPI` avant compilation. Trois modules sont produits :
 `libcorvus_gb.so`, `libcorvus_gbc.so` et `libcorvus_gba.so` (selon plateforme).
 Chaque module expose `corvus_get_api` et adapte le SDK C natif de CorvusCore.
+Il ne lie que son moteur : le pont C (`sdk/src/bridge.cpp`) ne connaît que le contrat
+`Core`, et `sdk/src/modules/` lui fournit la fabrique du module. Le SDK complet
+(`corvuscore_c_api`) garde les trois moteurs par `sdk/src/engines.cpp`.
 
 La distribution des modules Android reste sous le contrôle de CorvusRetro.
 Le SDK C de CorvusCore demeure disponible pour les intégrations directes.

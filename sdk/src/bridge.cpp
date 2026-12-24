@@ -2,10 +2,10 @@
 // Copyright (C) 2026 CorvusSoftware
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "engines.hpp"
+
 #include <corvuscore/bridge.h>
 #include <corvuscore/core.hpp>
-#include <corvuscore/gb/core.hpp>
-#include <corvuscore/gbc/core.hpp>
 #include <corvuscore/remote_link.hpp>
 
 #include <array>
@@ -137,22 +137,7 @@ corvuscore_bridge* corvuscore_create(int system) {
     corvuscore_bridge* result = nullptr;
     attempt([&] {
         auto handle = std::make_unique<corvuscore_bridge>();
-        switch (system) {
-        case CORVUSCORE_GB:
-            handle->core = corvuscore::gb::make_core(corvuscore::gb::HardwareModel::dmg);
-            break;
-        case CORVUSCORE_GBC:
-            handle->core = corvuscore::gbc::make_core();
-            break;
-        case CORVUSCORE_GBA:
-            handle->core = corvuscore::make_gba_core(std::nullopt);
-            break;
-        case CORVUSCORE_GBC_ON_GBA:
-            handle->core = corvuscore::gb::make_core(corvuscore::gb::HardwareModel::agb);
-            break;
-        default:
-            throw std::invalid_argument("Invalid system");
-        }
+        handle->core = corvuscore::sdk::make_engine(system);
         handle->framebuffer.resize(handle->core->video_spec().pixel_count());
         handle->system = system;
         result = handle.release();

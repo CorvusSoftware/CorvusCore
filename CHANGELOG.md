@@ -14,6 +14,14 @@ Ce fichier recense les évolutions notables de CorvusCore (anciennement RavenCor
   négociation, unités et bornes, capteurs refusés, reset, états, déchargement et
   indépendance des deux joueurs.
 
+### Modifié
+
+- Chaque module CorvusAPI ne lie plus que son moteur : `corvus_gb` et `corvus_gbc` le
+  moteur Game Boy, `corvus_gba` le moteur GBA. Les trois moteurs étaient auparavant liés
+  dans chacun. Les modules y perdent environ 37 % de leur taille (Linux x86-64). Leurs
+  noms, leurs exports, l’API C du SDK et les formats de sauvegarde ne changent pas.
+- Un test refuse un module qui embarque le moteur d’un autre, là où `nm` lit ses symboles (Linux, macOS).
+
 ### Corrigé
 
 - SDK : charger un état d’une cartouche MBC7 garde l’inclinaison donnée par

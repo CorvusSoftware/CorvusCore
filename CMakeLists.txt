@@ -17,7 +17,7 @@ option(CORVUSCORE_INSTALL "Install the engines, the C API and the CMake package"
 include(CTest)
 
 if(CORVUSCORE_BUILD_CORVUSAPI)
-    # All existing static engines are linked into the shared CorvusAPI modules.
+    # Each static engine is linked into its own shared CorvusAPI module.
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
@@ -41,15 +41,34 @@ if(CORVUSCORE_BUILD_CORVUSAPI)
         else()
             set(system_id 2)
         endif()
-        add_library(corvus_${system} SHARED sdk/src/corvus_api_adapter.cpp)
+        # Link only this system's engine: corvuscore_c_api would bring all three.
+        add_library(corvus_${system} SHARED
+            sdk/src/corvus_api_adapter.cpp sdk/src/modules/${system}.cpp
+            $<TARGET_OBJECTS:corvuscore_bridge_objects>)
         target_compile_definitions(corvus_${system} PRIVATE CORVUS_ADAPTER_SYSTEM=${system_id})
-        target_link_libraries(corvus_${system} PRIVATE corvuscore_c_api CorvusAPI::CorvusAPI)
+        target_include_directories(corvus_${system} PRIVATE sdk/include sdk/src)
+        target_link_libraries(corvus_${system} PRIVATE ${system}_corvus_core CorvusAPI::CorvusAPI)
         set_target_properties(corvus_${system} PROPERTIES
             CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES
             LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
         target_compile_options(corvus_${system} PRIVATE ${CORVUSCORE_WARNING_OPTIONS})
     endforeach()
     if(BUILD_TESTING)
+        # MSVC keeps symbols in the PDB, not in the module: no nm to read them.
+        if(CMAKE_NM AND NOT MSVC)
+            foreach(system gb gbc gba)
+                set(expected cgb)
+                set(forbidden gba)
+                if(system STREQUAL "gba")
+                    set(expected gba)
+                    set(forbidden cgb)
+                endif()
+                add_test(NAME corvuscore_module_engine_${system} COMMAND ${CMAKE_COMMAND}
+                    -DNM=${CMAKE_NM} -DMODULE=$<TARGET_FILE:corvus_${system}>
+                    -DEXPECTED=${expected} -DFORBIDDEN=${forbidden}
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/sdk/tests/module_engines.cmake")
+            endforeach()
+        endif()
         add_executable(corvuscore_reset_transaction_tests
             sdk/tests/reset_transaction_test.cpp sdk/src/corvus_api_adapter.cpp)
         target_compile_definitions(corvuscore_reset_transaction_tests PRIVATE CORVUS_ADAPTER_SYSTEM=2)

@@ -2,9 +2,9 @@
 // Copyright (C) 2026 CorvusSoftware
 // SPDX-License-Identifier: AGPL-3.0-only
 
+#include "factory.hpp"
 #include "machine/machine.hpp"
 
-#include <corvuscore/gb/core.hpp>
 #include "corvuscore/remote_link.hpp"
 #include "corvuscore/sha256.hpp"
 
@@ -510,14 +510,14 @@ std::unique_ptr<LinkCable> GameBoyCore::create_link_cable(std::span<Core* const>
 } // namespace cgb
 
 std::unique_ptr<Core> make_game_boy_core() {
-    return gb::make_core(gb::HardwareModel::automatic);
+    return gameboy::make_core(gb::HardwareModel::automatic, {});
 }
 
-namespace gb {
-std::unique_ptr<Core> make_core(HardwareModel model, std::span<const std::uint8_t> boot_rom) {
+namespace gameboy {
+std::unique_ptr<Core> make_core(gb::HardwareModel model, std::span<const std::uint8_t> boot_rom) {
     return std::make_unique<cgb::GameBoyCore>(model, boot_rom);
 }
-} // namespace gb
+} // namespace gameboy
 
 } // namespace corvuscore
 

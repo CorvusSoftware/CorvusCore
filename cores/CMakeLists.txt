@@ -33,6 +33,7 @@ if(BUILD_TESTING)
 endif()
 
 add_subdirectory(common)
+add_subdirectory(shared/gameboy)
 add_subdirectory(gb)
 add_subdirectory(gbc)
 add_subdirectory(gba)

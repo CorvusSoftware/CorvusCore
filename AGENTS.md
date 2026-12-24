@@ -7,7 +7,8 @@ Ce fichier s'applique à l'ensemble du dépôt. Avant toute modification, lire l
 CorvusCore maintient les moteurs d'émulation **Game Boy, Game Boy Color et Game Boy Advance** de CorvusSoftware, écrits en **C++20**. Le projet doit rester utilisable indépendamment de toute interface utilisateur et de toute plateforme applicative.
 
 - `cores/common/` : contrats et outils communs aux moteurs.
-- `cores/gb/`, `cores/gbc/`, `cores/gba/` : implémentations matérielles et tests par console.
+- `cores/shared/gameboy/` : moteur commun à GB et GBC, qui ne dépend d'aucun des deux.
+- `cores/gb/`, `cores/gbc/`, `cores/gba/` : un cœur par console, avec ses en-têtes publics et ses tests. Un cœur n'inclut jamais le dossier d'un autre ; GB et GBC ne sont que des fabriques du moteur partagé.
 - `sdk/` : SDK C/C++ propre à CorvusCore, pont C, adaptateurs de modules et tests.
 - `third_party/CorvusAPI/` : sous-module du contrat public CorvusAPI (MIT).
 - `docs/` : documentation technique ; `.github/workflows/` : validation et publication.

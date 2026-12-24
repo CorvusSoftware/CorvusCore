@@ -2,6 +2,7 @@
 // Copyright (C) 2026 CorvusSoftware
 // SPDX-License-Identifier: AGPL-3.0-only
 #include <corvusapi.h>
+#include <module_library.hpp>
 #include <synthetic_roms.hpp>
 
 #include <algorithm>
@@ -10,7 +11,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <dlfcn.h>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -31,20 +31,18 @@ void video(void*, const uint32_t*, uint32_t, uint32_t, size_t) { ++callbacks; }
 void audio(void*, const int16_t*, size_t) { ++callbacks; }
 
 struct Module {
-    void* library;
+    corvuscore::testing::ModuleLibrary library;
     corvus_core_api base{};
     corvus_peripherals_api io{};
     corvus_subsystem_api link{};
     corvus_achievements_api memory{};
 
-    explicit Module(const char* path) : library(dlopen(path, RTLD_NOW | RTLD_LOCAL)) {
-        check(library, "module opens");
-        const auto get_base = reinterpret_cast<corvus_get_api_fn>(dlsym(library, CORVUS_CORE_ENTRYPOINT));
-        const auto get_io =
-            reinterpret_cast<corvus_get_peripherals_api_fn>(dlsym(library, CORVUS_PERIPHERALS_ENTRYPOINT));
-        const auto get_link = reinterpret_cast<corvus_get_subsystem_api_fn>(dlsym(library, CORVUS_SUBSYSTEM_ENTRYPOINT));
-        const auto get_memory =
-            reinterpret_cast<corvus_get_achievements_api_fn>(dlsym(library, CORVUS_ACHIEVEMENTS_ENTRYPOINT));
+    explicit Module(const char* path) : library(path) {
+        check(static_cast<bool>(library), "module opens");
+        const auto get_base = library.symbol<corvus_get_api_fn>(CORVUS_CORE_ENTRYPOINT);
+        const auto get_io = library.symbol<corvus_get_peripherals_api_fn>(CORVUS_PERIPHERALS_ENTRYPOINT);
+        const auto get_link = library.symbol<corvus_get_subsystem_api_fn>(CORVUS_SUBSYSTEM_ENTRYPOINT);
+        const auto get_memory = library.symbol<corvus_get_achievements_api_fn>(CORVUS_ACHIEVEMENTS_ENTRYPOINT);
         check(get_base && get_io && get_link && get_memory, "entrypoints present");
 
         struct Extended {
@@ -70,7 +68,6 @@ struct Module {
         memory.struct_size = sizeof(memory);
         check(get_base(0, &base) && get_link(1, &link) && get_memory(1, &memory), "other interfaces negotiated");
     }
-    ~Module() { dlclose(library); }
 };
 
 std::vector<uint8_t> gba_rom(std::string_view code, std::span<const uint32_t> program) {

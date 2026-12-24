@@ -124,4 +124,7 @@ if(CORVUSCORE_INSTALL)
             "${CMAKE_CURRENT_BINARY_DIR}/CorvusCoreConfig.cmake"
             "${CMAKE_CURRENT_BINARY_DIR}/CorvusCoreConfigVersion.cmake"
         DESTINATION "${CORVUSCORE_PACKAGE_DIR}")
+    # Not CMAKE_INSTALL_DOCDIR: a parent project would redirect it to its own directory.
+    install(FILES LICENSE NOTICE.md
+        DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/doc/CorvusCore")
 endif()

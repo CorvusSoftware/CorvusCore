@@ -6,6 +6,11 @@ name: Release
 on:
   push:
     tags: ['v*.*.*']
+  # Dry run: build, test and check every archive, without publishing.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - CMakeLists.txt
   workflow_dispatch:
     inputs:
       tag:
@@ -21,16 +26,23 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.source.outputs.sha }}
+      tag: ${{ steps.source.outputs.tag }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Resolve source
         id: source
         run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            TAG="v$(sed -nE 's/^project\(CorvusCore VERSION ([^ ]+) .*/\1/p' CMakeLists.txt)"
+          fi
           if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Invalid release version: $TAG"; exit 1
           fi
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
-            git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            sha="$GITHUB_SHA"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            # Forced: checkout stores the commit under an annotated tag's name.
+            git fetch --depth=1 origin "+refs/tags/$TAG:refs/tags/$TAG"
             sha=$(git rev-parse "refs/tags/$TAG^{commit}")
             git checkout --detach "$sha"
           else
@@ -39,7 +51,10 @@ jobs:
             sha="$GITHUB_SHA"
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Extract release notes
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
         run: |
           version="${TAG#v}"
           grep -Fq "project(CorvusCore VERSION $version " CMakeLists.txt
@@ -59,6 +74,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
+    env:
+      TAG: ${{ needs.notes.outputs.tag }}
     defaults:
       run:
         shell: bash
@@ -117,6 +134,7 @@ jobs:
           set -euo pipefail
           stage="corvuscore-$TAG-$PLATFORM"
           cmake --install build --config Release --prefix "$PWD/$stage/sdk"
+          cp LICENSE NOTICE.md "$stage/"
           mkdir -p "$stage/modules"
           for system in gb gbc gba; do
             case "$PLATFORM" in
@@ -129,9 +147,14 @@ jobs:
             cp "$module" "$stage/modules/"
           done
           case "$PLATFORM" in
-            linux-*) tar -czf "$stage.tar.gz" "$stage" ;;
-            *) cmake -E tar cf "$stage.zip" --format=zip "$stage" ;;
+            linux-*) archive="$stage.tar.gz"; tar -czf "$archive" "$stage" ;;
+            *) archive="$stage.zip"; cmake -E tar cf "$archive" --format=zip "$stage" ;;
           esac
+          cmake -E tar tf "$archive" | tr -d '\r' > contents.txt
+          cat contents.txt
+          for file in LICENSE NOTICE.md sdk/share/doc/CorvusCore/LICENSE sdk/share/doc/CorvusCore/NOTICE.md; do
+            grep -Fxq "$stage/$file" contents.txt || { echo "Missing $file in $archive"; exit 1; }
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: sdk-${{ matrix.platform }}
@@ -142,6 +165,7 @@ jobs:
   publish:
     name: Publish GitHub release
     needs: [notes, sdk]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

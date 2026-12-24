@@ -2,6 +2,24 @@
 
 Ce fichier recense les évolutions notables de CorvusCore (anciennement RavenCore). Son format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/). Avant la version 1.0, une version mineure peut changer l'API ou le format des états instantanés : chaque changement de ce type est signalé ici.
 
+## Non publié
+
+### Ajouté
+
+- Extension optionnelle CorvusAPI `corvus_get_peripherals_api` version 1 dans les
+  trois modules : capteurs de cartouche (solaire, rotation, inclinaison) et
+  vibration, par joueur, en solo ou link. L’ABI de base 0, les autres extensions et
+  les formats d’états restent inchangés.
+- Test des trois modules avec des ROMs synthétiques qui lisent leur cartouche :
+  négociation, unités et bornes, capteurs refusés, reset, états, déchargement et
+  indépendance des deux joueurs.
+
+### Corrigé
+
+- SDK : charger un état d’une cartouche MBC7 garde l’inclinaison donnée par
+  `corvuscore_set_tilt()`, comme documenté et comme sur GBA, au lieu de reprendre
+  celle de l’état jusqu’à la mesure suivante.
+
 ## 0.16.0 - 2026-11-04
 
 Les sauvegardes batterie conservent leur format. Le format interne des états

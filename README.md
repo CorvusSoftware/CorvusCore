@@ -79,7 +79,7 @@ Frontend (CorvusRetro ou application tierce)
 
 Avec `CORVUSCORE_BUILD_CORVUSAPI=ON`, le projet produit trois bibliothèques natives : **`corvus_gb`**, **`corvus_gbc`** et **`corvus_gba`** (avec le préfixe et l'extension propres à la plateforme).
 
-Chaque module exporte `corvus_get_api` et utilise l'en-tête public **`<corvusapi.h>`**. Les extensions facultatives exposent les options du moteur, une session locale à deux joueurs et la lecture mémoire pour les succès en solo. Les batteries sont séparées par joueur ; les états instantanés et les succès ne sont pas disponibles pendant une session link. Le frontend reste responsable de l'affichage, de l'audio système, des fichiers et de la distribution des modules.
+Chaque module exporte `corvus_get_api` et utilise l'en-tête public **`<corvusapi.h>`**. Les extensions facultatives exposent les options du moteur, une session locale à deux joueurs, les capteurs et la vibration des cartouches, et la lecture mémoire pour les succès en solo. Les batteries sont séparées par joueur ; les états instantanés et les succès ne sont pas disponibles pendant une session link. Le frontend reste responsable de l'affichage, de l'audio système, des fichiers et de la distribution des modules.
 
 → [Fonctionnement des adaptateurs](docs/corvusapi.md)
 

@@ -91,3 +91,34 @@ transferts multijoueurs sont synchronisés, tandis qu’un transfert normal plus
 qu’une tranche lit le partenaire à sa position courante. La compatibilité de tous
 les jeux commerciaux n’est pas garantie ; les tests emploient des programmes
 synthétiques originaux pour vérifier les échanges GB/GBC et GBA.
+
+## Capteurs et vibration
+
+`corvus_get_peripherals_api` version 1 suit le contrat
+[PERIPHERALS.md](../third_party/CorvusAPI/docs/PERIPHERALS.md) de CorvusAPI. Un ancien
+module n’exporte pas ce symbole et reste utilisable.
+
+| Module | Cartouches | Capacité |
+| --- | --- | --- |
+| GB et GBC | MBC7 (Kirby Tilt 'n' Tumble, Command Master) | `CORVUS_SENSOR_TILT` |
+| GB et GBC | MBC5 Rumble | Vibration |
+| GBA | Boktai 1 à 3 | `CORVUS_SENSOR_LIGHT` |
+| GBA | WarioWare: Twisted! | `CORVUS_SENSOR_ROTATION` et vibration |
+| GBA | Yoshi Topsy-Turvy, Koro Koro Puzzle | `CORVUS_SENSOR_TILT` |
+| GBA | Drill Dozer | Vibration |
+
+`sensors(core, player)` n’annonce que les capteurs de la cartouche chargée, et
+`set_sensor` refuse les autres. Les axes vont de -32768 à 32767, valeurs hors plage
+ramenées aux bornes ; la lumière va de 0 à 32767, convertie vers les 256 niveaux du
+SDK. Les mesures survivent au reset et au chargement d’un état. Contrairement au SDK
+direct, qui les garde entre deux `corvuscore_load()`, le module repart au repos à
+chaque nouveau jeu : fournir les mesures après `load_game`, avant la première image.
+
+`rumble(core, player)` se lit après chaque `run_frame`. Ces cartouches n’ont qu’un
+moteur tout ou rien : la valeur est 0 ou `CORVUS_PERIPHERALS_FULL_SCALE`. Elle donne
+l’état du moteur à la fin de l’image ; une impulsion plus courte qu’une image peut
+passer inaperçue. Le frontend arrête lui-même le vibreur en pause ou au déchargement.
+
+En partie link, chaque joueur a ses capteurs et son moteur. Le sens des axes
+d’inclinaison GBA suit GBATEK et reste à confirmer sur les jeux commerciaux. Le test
+`corvuscore_peripherals_api` vérifie les trois modules avec des ROMs synthétiques.

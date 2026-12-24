@@ -167,6 +167,17 @@ int sensors_test() {
     if (!kirby || !corvuscore_load(kirby.get(), game_boy_rom.data(), game_boy_rom.size(), nullptr, 0) ||
         corvuscore_sensors(kirby.get()) != CORVUSCORE_SENSOR_TILT || !corvuscore_set_tilt(kirby.get(), -32768, 32767))
         return 64;
+    // Charger un état garde l'inclinaison courante, pas celle de l'état.
+    const auto state_of = [&kirby] {
+        std::vector<std::uint8_t> state(corvuscore_state_size(kirby.get()));
+        if (!corvuscore_save_state(kirby.get(), state.data(), state.size())) state.clear();
+        return state;
+    };
+    const auto tilted = state_of();
+    if (!corvuscore_set_tilt(kirby.get(), 0, 0)) return 66;
+    const auto level = state_of();
+    if (tilted.empty() || level.empty() || tilted == level ||
+        !corvuscore_load_state(kirby.get(), tilted.data(), tilted.size()) || state_of() != level) return 67;
     return corvuscore_sensors(nullptr) || corvuscore_set_solar_light(nullptr, 0) ||
         corvuscore_set_rotation(nullptr, 0) || corvuscore_set_tilt(nullptr, 0, 0) ? 65 : 0;
 }

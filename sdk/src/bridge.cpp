@@ -36,6 +36,9 @@ struct corvuscore_bridge {
     bool state_cache_valid = false;
     corvuscore_link* link = nullptr;
     corvuscore_remote_link* remote = nullptr;
+    // Dernière inclinaison donnée à un MBC7, dont les états gardent la leur.
+    int acceleration_x = 0;
+    int acceleration_y = 0;
 };
 
 struct corvuscore_link {
@@ -284,6 +287,8 @@ int corvuscore_load_state(corvuscore_bridge* handle, const uint8_t* state, size_
         require_loaded(handle);
         if (!state || !size) throw std::invalid_argument("Invalid save state");
         handle->core->load_state({state, size});
+        // La mesure de l'hôte décrit le présent : elle prime sur celle de l'état.
+        handle->core->set_game_boy_acceleration(handle->acceleration_x, handle->acceleration_y);
     });
 }
 size_t corvuscore_battery_size(corvuscore_bridge* handle) {
@@ -380,7 +385,9 @@ int corvuscore_set_tilt(corvuscore_bridge* handle, int x, int y) {
         // MBC7 : 81D0h au repos, environ 70h par g ; X baisse quand le côté
         // droit descend, Y quand le haut s'éloigne (selon les conventions du moteur).
         constexpr int units_per_g = 0x70;
-        handle->core->set_game_boy_acceleration(-x * units_per_g / 0x7fff, -y * units_per_g / 0x7fff);
+        handle->acceleration_x = -x * units_per_g / 0x7fff;
+        handle->acceleration_y = -y * units_per_g / 0x7fff;
+        handle->core->set_game_boy_acceleration(handle->acceleration_x, handle->acceleration_y);
     }
     return 1;
 }

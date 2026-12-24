@@ -42,6 +42,8 @@ ctest --test-dir build -C Release --output-on-failure
 
 Cette configuration construit les moteurs, le SDK et les trois modules CorvusAPI. Pour ne construire **que les moteurs et le SDK**, omettez `-DCORVUSCORE_BUILD_CORVUSAPI=ON` (désactivé par défaut).
 
+Pour ne construire **qu'un cœur et son module**, ajoutez `-DCORVUSCORE_SYSTEMS=gba` (ou `gb`, `gbc`, ou une liste comme `"gb;gbc"`). Le SDK et son paquet CMake réunissent les trois moteurs : une construction partielle ne les produit pas.
+
 Si vous avez cloné le dépôt sans ses sous-modules :
 
 ```sh

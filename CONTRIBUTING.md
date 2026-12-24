@@ -39,7 +39,7 @@ Les tests GB/GBC disposent aussi d'un [runner de conformité](cores/gb/tests/REA
 | `cores/gba/` | Moteur Game Boy Advance |
 | `sdk/` | API C (`bridge.h`), fabrique C++ et paquet CMake |
 
-Conservez la séparation entre la logique matérielle et les frontends. Les dossiers `cores/` ne doivent pas dépendre d'Android, de JNI ou d'un frontend particulier.
+Un cœur ne dépend jamais du dossier d'un autre : `tools/check_core_independence.sh gb` (ou `gbc`, `gba`) le construit et le teste sans eux, comme la CI. Conservez la séparation entre la logique matérielle et les frontends. Les dossiers `cores/` ne doivent pas dépendre d'Android, de JNI ou d'un frontend particulier.
 
 ## Règles de contribution
 

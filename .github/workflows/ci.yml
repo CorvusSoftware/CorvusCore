@@ -49,6 +49,21 @@ jobs:
           cmake -S sdk/tests/package_consumer -B build/package_consumer -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/corvuscore"
           cmake --build build/package_consumer
           build/package_consumer/corvuscore_package_consumer
+  independence:
+    name: Core alone (${{ matrix.system }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [gb, gbc, gba]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+      - name: Build and test without the other cores
+        run: tools/check_core_independence.sh ${{ matrix.system }}
   sanitizers:
     name: Engines under ASan and UBSan
     runs-on: ubuntu-latest

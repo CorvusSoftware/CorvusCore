@@ -6,7 +6,7 @@ name: Release
 on:
   push:
     tags: ['v*.*.*']
-  # Dry run: build, test and check every archive, without publishing.
+  # Dry run: build, test and check the archives, macOS excepted, without publishing.
   pull_request:
     paths:
       - .github/workflows/release.yml
@@ -71,7 +71,7 @@ jobs:
   sdk:
     name: SDK and CorvusAPI (${{ matrix.platform }})
     needs: notes
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ startsWith(matrix.platform, 'windows-') && 'windows-latest' || startsWith(matrix.platform, 'macos-') && 'macos-latest' || 'ubuntu-latest' }}
     permissions:
       contents: read
     env:
@@ -82,19 +82,12 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        include:
-          - platform: linux-x86_64
-            os: ubuntu-latest
-          - platform: windows-x86_64
-            os: windows-latest
-          - platform: macos-universal
-            os: macos-latest
-          - platform: android-arm64-v8a
-            os: ubuntu-latest
-            abi: arm64-v8a
-          - platform: android-armeabi-v7a
-            os: ubuntu-latest
-            abi: armeabi-v7a
+        platform: [linux-x86_64, windows-x86_64, macos-universal, android-arm64-v8a, android-armeabi-v7a]
+        # A pull request skips the macOS archive: GitHub cancels it, and turns the
+        # dry run red, when no macOS runner is free. ci.yml still builds, tests
+        # and installs on macOS.
+        exclude:
+          - platform: ${{ github.event_name == 'pull_request' && 'macos-universal' || 'none' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -103,7 +96,6 @@ jobs:
       - name: Configure
         env:
           PLATFORM: ${{ matrix.platform }}
-          ABI: ${{ matrix.abi }}
         run: |
           case "$PLATFORM" in
             linux-*)
@@ -120,7 +112,7 @@ jobs:
               cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
                 -DCORVUSCORE_BUILD_CORVUSAPI=ON \
                 "-DCMAKE_TOOLCHAIN_FILE=$ndk/build/cmake/android.toolchain.cmake" \
-                "-DANDROID_ABI=$ABI" -DANDROID_PLATFORM=android-24 ;;
+                "-DANDROID_ABI=${PLATFORM#android-}" -DANDROID_PLATFORM=android-24 ;;
           esac
       - name: Build
         run: cmake --build build --config Release --parallel 3

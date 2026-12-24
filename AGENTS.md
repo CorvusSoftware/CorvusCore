@@ -46,6 +46,12 @@ bash tools/check_external_frontend_refs.sh
 
 Pour travailler seulement sur les moteurs et le SDK, la configuration peut omettre `-DCORVUSCORE_BUILD_CORVUSAPI=ON`.
 
+Chaque cœur doit se construire sans le dossier des autres. La CI le vérifie, comme en local :
+
+```sh
+for system in gb gbc gba; do tools/check_core_independence.sh "$system"; done
+```
+
 Les suites de conformité publiques se téléchargent **séparément** avec leurs scripts et contrôles d'empreintes :
 
 ```sh

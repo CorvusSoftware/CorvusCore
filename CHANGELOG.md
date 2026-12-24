@@ -4,8 +4,21 @@ Ce fichier recense les évolutions notables de CorvusCore (anciennement RavenCor
 
 ## Non publié
 
+### Ajouté
+
+- Extension optionnelle CorvusAPI `corvus_get_peripherals_api` version 1 dans les
+  trois modules : capteurs de cartouche (solaire, rotation, inclinaison) et
+  vibration, par joueur, en solo ou link. L’ABI de base 0, les autres extensions et
+  les formats d’états restent inchangés.
+- Test des trois modules avec des ROMs synthétiques qui lisent leur cartouche :
+  négociation, unités et bornes, capteurs refusés, reset, états, déchargement et
+  indépendance des deux joueurs.
+
 ### Corrigé
 
+- SDK : charger un état d’une cartouche MBC7 garde l’inclinaison donnée par
+  `corvuscore_set_tilt()`, comme documenté et comme sur GBA, au lieu de reprendre
+  celle de l’état jusqu’à la mesure suivante.
 - Tests des modules CorvusAPI (triches, options, link, succès et réinitialisation
   transactionnelle) : ils étaient exclus de Windows, car ils chargeaient les modules
   par `dlopen`. Ils passent désormais par un chargeur commun et s'exécutent sous

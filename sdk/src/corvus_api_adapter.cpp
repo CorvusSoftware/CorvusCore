@@ -467,6 +467,30 @@ int replace_cheats(void* core, uint32_t player, const char* const* codes, size_t
     return corvuscore_set_cheats(bridge,codes,count) ? 1 : reject(instance,corvuscore_last_error());
 }
 
+static_assert(int{CORVUS_SENSOR_LIGHT} == int{CORVUSCORE_SENSOR_SOLAR} &&
+              int{CORVUS_SENSOR_ROTATION} == int{CORVUSCORE_SENSOR_ROTATION} &&
+              int{CORVUS_SENSOR_TILT} == int{CORVUSCORE_SENSOR_TILT});
+uint32_t cartridge_sensors(void* core, uint32_t player) {
+    return static_cast<uint32_t>(corvuscore_sensors(slot_bridge(core, player)));
+}
+int set_sensor(void* core, uint32_t player, uint32_t sensor, int32_t x, int32_t y) {
+    auto* instance = static_cast<Instance*>(core);
+    auto* bridge = slot_bridge(core, player);
+    if (!bridge) return reject(instance, "Joueur indisponible pour les capteurs");
+    const bool single = sensor == CORVUS_SENSOR_LIGHT || sensor == CORVUS_SENSOR_ROTATION || sensor == CORVUS_SENSOR_TILT;
+    if (!single || !(cartridge_sensors(core, player) & sensor))
+        return reject(instance, "Capteur absent de la cartouche");
+    constexpr int32_t full_scale = CORVUS_PERIPHERALS_FULL_SCALE;
+    // The SDK clamps signed axes itself; only light uses another scale, 0..255.
+    if (sensor == CORVUS_SENSOR_LIGHT)
+        return corvuscore_set_solar_light(bridge, (std::clamp(x, 0, full_scale) * 255 + full_scale / 2) / full_scale);
+    if (sensor == CORVUS_SENSOR_ROTATION) return corvuscore_set_rotation(bridge, x);
+    return corvuscore_set_tilt(bridge, x, y);
+}
+uint32_t rumble_strength(void* core, uint32_t player) {
+    return corvuscore_rumble_active(slot_bridge(core, player)) ? CORVUS_PERIPHERALS_FULL_SCALE : 0;
+}
+
 }  // namespace
 
 extern "C" CORVUS_API_EXPORT int corvus_get_api(uint32_t requested_version,
@@ -508,5 +532,11 @@ extern "C" CORVUS_API_EXPORT int corvus_get_subsystem_api(uint32_t requested_ver
 extern "C" CORVUS_API_EXPORT int corvus_get_cheats_api(uint32_t version, corvus_cheats_api* out) {
     if (!out || version != CORVUS_CHEATS_API_VERSION || out->struct_size < sizeof(*out)) return 0;
     *out = {sizeof(*out), CORVUS_CHEATS_API_VERSION, cheat_capabilities, validate_cheat, replace_cheats};
+    return 1;
+}
+
+extern "C" CORVUS_API_EXPORT int corvus_get_peripherals_api(uint32_t version, corvus_peripherals_api* out) {
+    if (!out || version != CORVUS_PERIPHERALS_API_VERSION || out->struct_size < sizeof(*out)) return 0;
+    *out = {sizeof(*out), CORVUS_PERIPHERALS_API_VERSION, cartridge_sensors, set_sensor, rumble_strength};
     return 1;
 }

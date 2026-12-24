@@ -60,6 +60,7 @@ Les changements sont examinés avant intégration. Les tests automatisés doiven
 ## Publier une version (mainteneurs)
 
 1. Mettez à jour `project(VERSION)` dans `CMakeLists.txt`, la version indiquée dans le README, et renommez la section « Non publié » du [journal](CHANGELOG.md) en `## X.Y.Z - AAAA-MM-JJ`.
-2. Poussez le tag `vX.Y.Z`.
+2. Ouvrez une pull request. Si elle modifie `CMakeLists.txt` ou `release.yml`, le workflow `Release` construit et contrôle les archives de toutes les plateformes, sans rien publier.
+3. Après la fusion, poussez le tag `vX.Y.Z` sur le commit de `main` validé par la CI.
 
-Le workflow `Release` vérifie que la version et le journal concordent, compile, teste, puis publie la release avec ses notes et le SDK et les modules CorvusAPI.
+Le workflow `Release` vérifie que la version et le journal concordent, compile, teste, puis publie la release avec ses notes et le SDK et les modules CorvusAPI. Chaque archive contient `LICENSE` et `NOTICE.md`.

@@ -55,6 +55,8 @@ Correctifs portés depuis [RavenCore](https://github.com/GhostPunishR/RavenCore)
 - **Game Boy, interruption joypad** : sélectionner dans P1 une rangée où une touche est déjà tenue abaisse sa ligne et demande l'interruption, comme un appui (Pan Docs). Un appui dont la ligne était déjà basse, par l'autre rangée, n'en demande plus.
 - **Game Boy, STOP** : seul un appui pendant l'arrêt le termine. Un appui antérieur, déjà relâché, réveillait la console aussitôt.
 - **Publication** : lancée à la main avec un tag qui existe déjà, elle compile et publie le commit de ce tag, et non la tête de la branche choisie. Un seul commit est résolu pour toute la publication.
+- **Publication** : un tag annoté ne fait plus échouer la première étape du workflow.
+- **Archives** : `LICENSE` et `NOTICE.md` accompagnent le SDK et les modules, à la racine de chaque archive et dans `share/doc/CorvusCore` du SDK installé. La publication échoue s'ils manquent.
 
 ### Modifié
 

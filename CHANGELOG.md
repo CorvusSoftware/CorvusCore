@@ -14,6 +14,11 @@ Ce fichier recense les évolutions notables de CorvusCore (anciennement RavenCor
   négociation, unités et bornes, capteurs refusés, reset, états, déchargement et
   indépendance des deux joueurs.
 
+- Option CMake `CORVUSCORE_SYSTEMS` : construire un seul cœur, ou deux, avec leurs modules.
+  Par défaut, les trois cœurs et le SDK sont construits comme avant.
+- CI : chaque cœur est construit et testé sans les dossiers des autres, avec
+  `tools/check_core_independence.sh`. Une dépendance entre cœurs fait échouer la CI.
+
 ### Modifié
 
 - Chaque module CorvusAPI ne lie plus que son moteur : `corvus_gb` et `corvus_gbc` le
@@ -35,6 +40,9 @@ Ce fichier recense les évolutions notables de CorvusCore (anciennement RavenCor
   transactionnelle) : ils étaient exclus de Windows, car ils chargeaient les modules
   par `dlopen`. Ils passent désormais par un chargeur commun et s'exécutent sous
   Linux, Windows et macOS. Les moteurs et les modules ne changent pas.
+- CI : une pull request ne prépare plus l’archive macOS de publication, que GitHub
+  annulait faute de machine libre. La CI principale garde la compilation, les tests et
+  l’installation sous macOS ; la publication prépare toujours les cinq archives.
 - CI : l'export de `corvus_get_cheats_api` est vérifié dans les modules Linux et Android.
 
 ## 0.16.0 - 2026-11-04

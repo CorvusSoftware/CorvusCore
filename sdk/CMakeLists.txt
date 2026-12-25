@@ -11,6 +11,11 @@ target_compile_options(corvuscore_bridge_objects PRIVATE ${CORVUSCORE_WARNING_OP
 target_compile_definitions(corvuscore_bridge_objects PRIVATE CORVUSCORE_VERSION="${PROJECT_VERSION}")
 set_target_properties(corvuscore_bridge_objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# Le SDK complet réunit les trois moteurs.
+if(NOT CORVUSCORE_ALL_SYSTEMS)
+    return()
+endif()
+
 add_library(corvuscore_c_api STATIC src/engines.cpp $<TARGET_OBJECTS:corvuscore_bridge_objects>)
 target_compile_features(corvuscore_c_api PUBLIC cxx_std_20)
 target_include_directories(corvuscore_c_api PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)

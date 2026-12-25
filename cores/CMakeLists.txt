@@ -33,10 +33,18 @@ if(BUILD_TESTING)
 endif()
 
 add_subdirectory(common)
-add_subdirectory(shared/gameboy)
-add_subdirectory(gb)
-add_subdirectory(gbc)
-add_subdirectory(gba)
+# Chaque cœur se construit sans le dossier des autres : la CI le vérifie avec
+# tools/check_core_independence.sh.
+if("gb" IN_LIST CORVUSCORE_SYSTEMS OR "gbc" IN_LIST CORVUSCORE_SYSTEMS)
+    add_subdirectory(shared/gameboy)
+endif()
+foreach(system IN LISTS CORVUSCORE_SYSTEMS)
+    add_subdirectory(${system})
+endforeach()
+
+if(NOT CORVUSCORE_ALL_SYSTEMS)
+    return()
+endif()
 
 # Les trois moteurs ensemble : CorvusCore::corvuscore une fois installés.
 add_library(corvuscore INTERFACE)
